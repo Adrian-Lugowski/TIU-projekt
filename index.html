@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC-Master - Twój sklep z częściami</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">PC-Master</div>
+            <div class="search-bar">
+                <input type="text" placeholder="Szukaj części (np. RTX 4070)...">
+            </div>
+            <nav class="nav-links">
+                <a href="#">Kategorie</a>
+                <a href="#">Promocje</a>
+                <a href="#">Koszyk (0)</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <aside>
+            <h3>Filtry</h3>
+            
+            <div class="filter-group">
+                <h4>Kategoria</h4>
+                <label><input type="checkbox" checked> Karty Graficzne</label>
+                <label><input type="checkbox"> Procesory</label>
+                <label><input type="checkbox"> Płyty Główne</label>
+                <label><input type="checkbox"> Pamięć RAM</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Producent</h4>
+                <label><input type="checkbox"> NVIDIA</label>
+                <label><input type="checkbox"> AMD</label>
+                <label><input type="checkbox"> Intel</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Cena (PLN)</h4>
+                <input type="range" min="100" max="10000">
+            </div>
+        </aside>
+
+        <main class="products-grid">
+            
+            <div class="product-card">
+                <img src="" alt="Zdjęcie GPU" class="product-image"/>
+                <div class="product-title">GeForce RTX 4070 Ti</div>
+                <div class="product-specs">
+                    12GB VRAM • GDDR6X • DLSS 3.0
+                </div>
+                <div class="product-price">4 299 zł</div>
+                <button class="btn-add">Do koszyka</button>
+            </div>
+
+            <div class="product-card">
+                <img src="images/CPU.jpg" alt="Zdjęcie CPU" class="product-image"/>
+                <div class="product-title">Intel Core i9-13900K</div>
+                <div class="product-specs">
+                    24 rdzenie • 32 wątki • do 5.8 GHz
+                </div>
+                <div class="product-price">2 899 zł</div>
+                <button class="btn-add">Do koszyka</button>
+            </div>
+
+            <div class="product-card">
+                <img src="" alt="Zdjęcie RAM" class="product-image"/>
+                <div class="product-title">Kingston Fury 32GB</div>
+                <div class="product-specs">
+                    DDR5 • 6000MHz • CL36
+                </div>
+                <div class="product-price">1 509 zł</div>
+                <button class="btn-add">Do koszyka</button>
+            </div>
+
+             <div class="product-card">
+                <img src="" alt="Zdjęcie SSD" class="product-image"/>
+                <div class="product-title">Samsung 980 Pro 1TB</div>
+                <div class="product-specs">
+                    M.2 PCIe 4.0 • 7000 MB/s
+                </div>
+                <div class="product-price">399 zł</div>
+                <button class="btn-add">Do koszyka</button>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>
