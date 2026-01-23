@@ -1,14 +1,11 @@
-// script.js
-
-// 1. ZMIANA: Dodajemy 'psu' (zasilacz) i 'case' (obudowa) do stanu aplikacji
 let currentBuild = JSON.parse(localStorage.getItem('pcMasterBuild')) || {
     cpu: null,
     gpu: null,
     ram: null,
     mobo: null,
     storage: null,
-    psu: null,  // Nowe pole: Zasilacz
-    case: null  // Nowe pole: Obudowa
+    psu: null,
+    case: null
 };
 
 let totalPrice = 0;
@@ -24,6 +21,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (document.getElementById('summary-table-body')) {
         loadSummaryPage();
+    }
+
+    if (document.getElementById('featured-products')) {
+        loadFeaturedProducts();
     }
 });
 
@@ -51,29 +52,7 @@ async function loadFiltersAndProducts() {
         if (!productsResponse.ok) throw new Error('Błąd pobierania produktów');
         const rawProducts = await productsResponse.json();
 
-        allProductsData = rawProducts.map(product => {
-            let catCode = 'other';
-            const cid = parseInt(product.category_id);
-            
-            // 2. ZMIANA: Mapowanie ID z bazy na kody kategorii.
-            // UWAGA: Sprawdź w bazie danych (tabela categories), jakie ID mają Zasilacze i Obudowy.
-            // Tutaj założyłem, że: 6 = Zasilacze, 7 = Obudowy.
-            if (cid === 1) catCode = 'gpu';      
-            else if (cid === 2) catCode = 'cpu'; 
-            else if (cid === 3) catCode = 'ram'; 
-            else if (cid === 4) catCode = 'storage'; 
-            else if (cid === 5) catCode = 'mobo'; 
-            else if (cid === 6) catCode = 'psu';   // Zasilacz
-            else if (cid === 7) catCode = 'case';  // Obudowa
-            
-            return { 
-                ...product, 
-                catCode: catCode, 
-                price: parseFloat(product.price),
-                category_id: parseInt(product.category_id),
-                producers_id: parseInt(product.producers_id)
-            };
-        });
+        allProductsData = rawProducts.map(product => processProductData(product));
 
         setupFilters(); 
         applyFilters(); 
@@ -82,6 +61,27 @@ async function loadFiltersAndProducts() {
         console.error('Błąd:', error);
         if(container) container.innerHTML = `<p style="color: red; text-align:center;">Nie udało się połączyć z bazą danych.</p>`;
     }
+}
+
+function processProductData(product) {
+    let catCode = 'other';
+    const cid = parseInt(product.category_id);
+    
+    if (cid === 1) catCode = 'gpu';      
+    else if (cid === 2) catCode = 'cpu'; 
+    else if (cid === 3) catCode = 'ram'; 
+    else if (cid === 4) catCode = 'storage'; 
+    else if (cid === 5) catCode = 'mobo'; 
+    else if (cid === 6) catCode = 'psu';
+    else if (cid === 7) catCode = 'case';
+    
+    return { 
+        ...product, 
+        catCode: catCode, 
+        price: parseFloat(product.price),
+        category_id: parseInt(product.category_id),
+        producers_id: parseInt(product.producers_id)
+    };
 }
 
 function generateFiltersHTML(items, containerId, inputName) {
@@ -185,9 +185,8 @@ function renderProducts(productsToRender) {
 }
 
 function addToBuild(name, price, category, btnElement) {
-    // Jeśli kategoria to wciąż 'other', wyświetl błąd
     if (category === 'other') {
-        alert("Ten produkt nie pasuje do głównej konfiguracji (nieznana kategoria). Sprawdź mapowanie ID w script.js");
+        alert("Ten produkt nie pasuje do głównej konfiguracji (nieznana kategoria).");
         return;
     }
     
@@ -211,7 +210,6 @@ function updateUI() {
     buildList.innerHTML = '';
     let hasItems = false;
 
-    // 3. ZMIANA: Dodajemy etykiety dla nowych kategorii (panel dolny)
     const labels = {
         cpu: 'CPU',
         gpu: 'GPU',
@@ -249,7 +247,6 @@ function loadSummaryPage() {
 
     let hasItems = false;
     
-    // 4. ZMIANA: Dodajemy etykiety dla nowych kategorii (tabela podsumowania)
     const labels = {
         cpu: 'Procesor',
         gpu: 'Karta Graficzna',
@@ -293,6 +290,76 @@ function removeFromBuild(category) {
     }
     
     loadSummaryPage();
+}
+
+
+async function loadFeaturedProducts() {
+    const container = document.getElementById('featured-products');
+    
+    try {
+        const response = await fetch('api_products.php');
+        if (!response.ok) throw new Error('Błąd pobierania produktów');
+        const rawProducts = await response.json();
+
+        const productsWithCodes = rawProducts.map(product => processProductData(product));
+
+        const shuffled = productsWithCodes.sort(() => 0.5 - Math.random());
+        
+        const selected = shuffled.slice(0, 3);
+
+        renderFeatured(selected);
+
+    } catch (error) {
+        console.error(error);
+        if(container) container.innerHTML = '<p style="text-align:center">Nie udało się załadować polecanych produktów.</p>';
+    }
+}
+
+function renderFeatured(products) {
+    const container = document.getElementById('featured-products');
+    if (!container) return;
+    
+    container.innerHTML = '';
+
+    products.forEach(product => {
+        const imgSrc = product.image_url ? product.image_url : 'images/placeholder.png';
+        const isSelected = currentBuild[product.catCode] && currentBuild[product.catCode].name === product.name;
+        
+        const btnText = isSelected ? 'W zestawie' : 'Dodaj do zestawu';
+        const btnClass = isSelected ? 'btn-add selected' : 'btn-add';
+        
+        const btnAction = isSelected 
+            ? `onclick="window.location.href='index.html'"` 
+            : `onclick="addToBuildFromHome('${escapeHtml(product.name)}', ${product.price}, '${product.catCode}')"`;
+
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.innerHTML = `
+            <img src="${imgSrc}" alt="${product.name}" class="product-image" onerror="this.src='https://via.placeholder.com/250x150?text=Brak+Zdjecia'">
+            <h2 class="product-title" style="font-size: 1rem;">${product.name}</h2>
+            <div class="product-price">${product.price.toFixed(2)} zł</div>
+            <button class="${btnClass}" ${btnAction}>
+                ${btnText}
+            </button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function addToBuildFromHome(name, price, category) {
+    if (category === 'other') {
+        alert("Błąd kategorii.");
+        return;
+    }
+    
+    currentBuild[category] = { name: name, price: parseFloat(price) };
+    localStorage.setItem('pcMasterBuild', JSON.stringify(currentBuild));
+    calculateTotal();
+    updateUI();
+    
+    loadFeaturedProducts(); 
+    
+    alert(`Dodano ${name} do Twojego zestawu!`);
 }
 
 function escapeHtml(text) {
