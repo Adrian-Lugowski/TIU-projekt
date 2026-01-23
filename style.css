@@ -5,12 +5,16 @@
     --card-bg: #ffffff;
 }
 
+/* RWD: Dodano box-sizing, aby padding nie powiększał elementów */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
     padding: 0;
-    /* ZMIANA: Dodano padding na dole, aby panel "Twój zestaw" nie zasłaniał treści */
-    padding-bottom: 200px;
+    padding-bottom: 200px; /* Miejsce na panel dolny */
     background-color: var(--bg-color);
     color: var(--text-color);
 }
@@ -19,6 +23,9 @@ header {
     background-color: #222;
     color: #fff;
     padding: 1rem 0;
+    position: sticky; /* RWD: Nagłówek przyklejony u góry ułatwia nawigację */
+    top: 0;
+    z-index: 100;
 }
 
 .header-container {
@@ -28,36 +35,53 @@ header {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 20px;
-    flex-wrap: wrap;
+    flex-wrap: wrap; /* RWD: Pozwala elementom spaść niżej, gdy brakuje miejsca */
+    gap: 15px; /* RWD: Odstęp między elementami nagłówka */
 }
 
-.logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); }
+.logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); white-space: nowrap; }
+
+.search-bar {
+    flex-grow: 1; /* RWD: Pasek szukania zajmie dostępne miejsce */
+    display: flex;
+    justify-content: center;
+    min-width: 250px; /* Minimalna szerokość */
+}
 
 .search-bar input {
     padding: 8px;
     border-radius: 4px;
     border: none;
-    width: 300px;
+    width: 100%;
+    max-width: 400px; /* Nie szerszy niż 400px */
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    white-space: nowrap;
 }
 
 .nav-links a {
     color: #fff;
     text-decoration: none;
-    margin-left: 20px;
     transition: color 0.3s;
+    font-size: 1rem;
 }
 
 .nav-links a:hover { color: var(--primary-color); }
-
 .nav-links a.active {
     color: var(--primary-color);
     font-weight: bold;
     border-bottom: 2px solid var(--primary-color);
 }
 
+/* --- UKŁAD GŁÓWNY --- */
+
 .main-container {
     display: grid;
-    grid-template-columns: 250px 1fr;
+    /* RWD: Kolumna boczna ma stałą szerokość, reszta elastyczna */
+    grid-template-columns: 250px 1fr; 
     gap: 20px;
     max-width: 1200px;
     margin: 20px auto;
@@ -76,9 +100,12 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
 .filter-group { margin-bottom: 20px; }
 .filter-group label { display: block; margin-bottom: 5px; cursor: pointer; }
 
+/* --- SIATKA PRODUKTÓW --- */
+
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    /* RWD: Bardziej elastyczna siatka. Karty zmniejszą się do 220px zanim spadną niżej */
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
 }
 
@@ -91,6 +118,7 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
     flex-direction: column;
     justify-content: space-between;
     transition: transform 0.2s;
+    height: 100%; /* RWD: Karty w rzędzie będą równej wysokości */
 }
 
 .product-card:hover {
@@ -100,20 +128,16 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
 
 .product-image {
     height: 150px;
-    background-color: #eee;
-    object-fit: contain; 
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #888;
+    object-fit: contain; 
+    background-color: #fff;
     margin-bottom: 15px;
     border-radius: 4px;
 }
 
-.product-title { font-weight: bold; margin-bottom: 5px; }
-.product-specs { font-size: 0.85rem; color: #666; margin-bottom: 10px; }
-.product-price { font-size: 1.2rem; color: var(--primary-color); font-weight: bold; }
+.product-title { font-weight: bold; margin-bottom: 5px; font-size: 1.1rem; }
+.product-specs { font-size: 0.85rem; color: #666; margin-bottom: 10px; flex-grow: 1; }
+.product-price { font-size: 1.2rem; color: var(--primary-color); font-weight: bold; margin-top: auto; }
 
 .btn-add {
     background-color: var(--primary-color);
@@ -124,122 +148,35 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
     border-radius: 4px;
     cursor: pointer;
     margin-top: 10px;
+    transition: background-color 0.2s;
 }
 
 .btn-add:hover { background-color: #0056b3; }
 
 .btn-add.selected {
     background-color: #28a745; 
-    /* ZMIANA: Kursor wskazujący na interakcję (możliwość usunięcia) */
     cursor: pointer;
 }
 
-/* Opcjonalnie: zmiana koloru po najechaniu, aby zasygnalizować "usuwanie" */
-.btn-add.selected:hover {
-    background-color: #c82333; 
-}
+.btn-add.selected:hover { background-color: #c82333; }
 
-@media (max-width: 768px) {
-
-    .header-container {
-        flex-direction: column;
-        gap: 15px;
-        text-align: center;
-    }
-
-    .search-bar input {
-        width: 100%;
-    }
-
-    .nav-links {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin-left: 0;
-    }
-
-    .nav-links a { margin-left: 0; }
-
-    .main-container {
-        grid-template-columns: 1fr;
-    }
-
-    aside {
-        margin-bottom: 10px;
-    }
-}
-
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-}
-
-button:focus, a:focus, input:focus {
-    outline: 3px solid #ffbf00; 
-    outline-offset: 2px;
-}
-
-.build-panel {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background-color: #222;
-    color: white;
-    padding: 15px 20px;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transform: translateY(100%); 
-    transition: transform 0.3s ease-out;
-    z-index: 1000;
-}
-
-.build-panel.active {
-    transform: translateY(0);
-}
-
-.build-panel ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    gap: 15px;
-    font-size: 0.9rem;
-}
-
-.build-panel li {
-    background: #444;
-    padding: 5px 10px;
-    border-radius: 4px;
-}
-
-.total-price {
-    font-size: 1.2rem;
-    font-weight: bold;
-    color: var(--primary-color);
-}
+/* --- HERO SECTION (Strona główna) --- */
 
 .hero-section {
     background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('images/gpu.jpg'); 
     background-size: cover;
     background-position: center;
-    height: 400px;
+    /* RWD: Zmieniono height na min-height, żeby tekst nie uciekł na małym ekranie */
+    min-height: 400px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     color: white;
+    padding: 20px; /* RWD: Margines wewnętrzny dla bezpieczeństwa tekstu */
 }
 
-.hero-content h1 { font-size: 2.5rem; margin-bottom: 10px; }
+.hero-content h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: 10px; } /* RWD: Skalowalna czcionka */
 .hero-content p { font-size: 1.2rem; margin-bottom: 20px; }
 
 .btn-hero {
@@ -262,8 +199,16 @@ button:focus, a:focus, input:focus {
     margin: 0 auto;
     text-align: center;
     flex-wrap: wrap; 
+    gap: 30px; /* RWD: Odstęp między funkcjami, gdy się zawiną */
 }
-.feature { flex: 1; padding: 20px; min-width: 250px; }
+.feature { flex: 1; min-width: 250px; }
+
+/* --- TABELA PODSUMOWANIA (zestaw.html) --- */
+/* RWD: Kontener tabeli umożliwiający przewijanie na małym ekranie */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
 
 .summary-table {
     width: 100%;
@@ -272,6 +217,7 @@ button:focus, a:focus, input:focus {
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    min-width: 600px; /* Tabela nie zgniecie się bardziej niż to */
 }
 
 .summary-table th, .summary-table td {
@@ -279,7 +225,6 @@ button:focus, a:focus, input:focus {
     text-align: left;
     border-bottom: 1px solid #ddd;
 }
-
 .summary-table th { background-color: #f8f9fa; }
 
 .btn-remove {
@@ -290,4 +235,121 @@ button:focus, a:focus, input:focus {
     border-radius: 3px;
     cursor: pointer;
 }
-.btn-remove:hover { background-color: #c82333; }
+
+/* --- PANEL DOLNY (Build Panel) --- */
+
+.build-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #222;
+    color: white;
+    padding: 15px 20px;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transform: translateY(100%); 
+    transition: transform 0.3s ease-out;
+    z-index: 1000;
+}
+
+.build-panel.active { transform: translateY(0); }
+
+.build-panel ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 10px;
+    font-size: 0.9rem;
+    flex-wrap: wrap; /* RWD: Elementy listy mogą się zawijać */
+}
+
+.build-panel li {
+    background: #444;
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap; /* Tekst w etykiecie nie będzie się łamał */
+}
+
+.total-price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    white-space: nowrap;
+    margin-left: 15px;
+}
+
+/* --- MEDIA QUERIES (Dostosowanie do urządzeń) --- */
+
+/* Tablet i mniejsze ekrany (poniżej 992px) */
+@media (max-width: 992px) {
+    .main-container {
+        /* Zmiana układu: filtry nad produktami */
+        grid-template-columns: 1fr; 
+    }
+    
+    aside {
+        margin-bottom: 20px;
+    }
+
+    /* Układ filtrów w poziomie na tablecie, żeby nie zajmowały tyle pionu */
+    aside .filter-group {
+        display: inline-block;
+        margin-right: 20px;
+        vertical-align: top;
+    }
+}
+
+/* Telefon (poniżej 768px) */
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .nav-links {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 0;
+        background-color: rgba(255,255,255,0.05); /* Lekkie tło dla nawigacji */
+        border-radius: 4px;
+    }
+
+    .search-bar { width: 100%; }
+    
+    /* Przywracamy filtry w pionie na telefonie, bo w poziomie się nie zmieszczą */
+    aside .filter-group {
+        display: block; 
+        margin-right: 0;
+    }
+
+    .build-panel {
+        flex-direction: column; /* Panel w pionie */
+        gap: 10px;
+        text-align: center;
+        padding-bottom: 20px; /* Miejsce na "bezpieczną strefę" w telefonach z gestami */
+    }
+
+    .build-panel ul {
+        justify-content: center;
+    }
+    
+    .products-grid {
+        /* Na bardzo małych telefonach 1 kolumna */
+        grid-template-columns: 1fr;
+    }
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
