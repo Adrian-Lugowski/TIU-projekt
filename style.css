@@ -47,6 +47,13 @@ header {
 
 .nav-links a:hover { color: var(--primary-color); }
 
+/* Styl dla aktywnego linku w nawigacji */
+.nav-links a.active {
+    color: var(--primary-color);
+    font-weight: bold;
+    border-bottom: 2px solid var(--primary-color);
+}
+
 .main-container {
     display: grid;
     grid-template-columns: 250px 1fr;
@@ -118,6 +125,11 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
 
 .btn-add:hover { background-color: #0056b3; }
 
+.btn-add.selected {
+    background-color: #28a745; /* Zielony kolor dla wybranych */
+    cursor: default;
+}
+
 @media (max-width: 768px) {
 
     .header-container {
@@ -148,9 +160,9 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
     }
 }
 
-/* --- Dodatki do style.css --- */
+/* --- Dodatki A11y (Dostępność) --- */
 
-/* Klasa dla ukrywania etykiet, ale dostępnych dla czytników (A11y) */
+/* Klasa dla ukrywania etykiet, ale dostępnych dla czytników */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -162,13 +174,13 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
     border: 0;
 }
 
-/* Wyraźniejszy focus dla nawigacji klawiaturą (A11y) */
+/* Wyraźniejszy focus dla nawigacji klawiaturą */
 button:focus, a:focus, input:focus {
     outline: 3px solid #ffbf00; /* Kontrastowy kolor */
     outline-offset: 2px;
 }
 
-/* Panel dolny z podsumowaniem zestawu */
+/* --- Panel dolny z podsumowaniem zestawu --- */
 .build-panel {
     position: fixed;
     bottom: 0;
@@ -210,3 +222,71 @@ button:focus, a:focus, input:focus {
     font-weight: bold;
     color: var(--primary-color);
 }
+
+/* --- Style dla Strony Głównej (home.html) --- */
+.hero-section {
+    /* Upewnij się, że plik tła istnieje w folderze images */
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('images/gpu.jpg'); 
+    background-size: cover;
+    background-position: center;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+}
+
+.hero-content h1 { font-size: 2.5rem; margin-bottom: 10px; }
+.hero-content p { font-size: 1.2rem; margin-bottom: 20px; }
+
+.btn-hero {
+    display: inline-block;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 15px 30px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    transition: background 0.3s;
+}
+.btn-hero:hover { background-color: #0056b3; }
+
+.features-section {
+    display: flex;
+    justify-content: space-around;
+    padding: 50px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    flex-wrap: wrap; /* Pozwala na zawijanie na małych ekranach */
+}
+.feature { flex: 1; padding: 20px; min-width: 250px; }
+
+/* --- Style dla Tabeli Podsumowania (zestaw.html) --- */
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.summary-table th, .summary-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.summary-table th { background-color: #f8f9fa; }
+
+.btn-remove {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.btn-remove:hover { background-color: #c82333; }

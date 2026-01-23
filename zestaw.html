@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC-Master - Twój Zestaw</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="logo">PC-Master</div>
+            <nav class="nav-links">
+                <a href="home.html">Start</a>
+                <a href="index.html">Konfigurator</a>
+                <a href="zestaw.html" class="active">Twój Zestaw</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-container" style="display: block;"> <h2 style="margin-bottom: 20px;">Podsumowanie konfiguracji</h2>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Kategoria</th>
+                    <th>Nazwa Produktu</th>
+                    <th>Cena</th>
+                    <th>Akcja</th>
+                </tr>
+            </thead>
+            <tbody id="summary-table-body">
+                </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2" style="text-align: right; font-weight: bold;">SUMA:</td>
+                    <td id="summary-total" style="font-weight: bold; color: var(--primary-color);">0.00 zł</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="actions" style="margin-top: 20px; text-align: right;">
+            <button class="btn-add" onclick="window.print()" style="width: auto; padding: 10px 30px;">Drukuj zestaw</button>
+            <button class="btn-add" style="width: auto; padding: 10px 30px; background-color: #28a745;">Zamów teraz</button>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
