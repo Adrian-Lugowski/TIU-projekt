@@ -100,6 +100,8 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
 .product-image {
     height: 150px;
     background-color: #eee;
+    object-fit: contain; 
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
