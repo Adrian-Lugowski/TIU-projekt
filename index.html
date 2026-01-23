@@ -3,21 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PC-Master - Twój sklep z częściami</title>
+    <title>PC-Master - Konfigurator PC</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header>
         <div class="header-container">
-            <div class="logo">PC-Master</div>
+            <div class="logo">PC-Master <span style="font-size: 0.8em; color: #ccc;">| Konfigurator</span></div>
             <div class="search-bar">
-                <input type="text" placeholder="Szukaj części (np. RTX 4070)...">
+                <label for="site-search" class="visually-hidden">Szukaj części</label>
+                <input type="search" id="site-search" placeholder="Szukaj części (np. RTX 4070)..." aria-label="Wyszukaj części komputerowe">
             </div>
             <nav class="nav-links">
                 <a href="#">Kategorie</a>
-                <a href="#">Promocje</a>
-                <a href="#">Koszyk (0)</a>
+                <a href="#">Zapisane zestawy</a>
+                <a href="#" id="build-summary" aria-live="polite">Twój Zestaw (0 zł)</a>
             </nav>
         </div>
     </header>
@@ -29,69 +30,40 @@
             
             <div class="filter-group">
                 <h4>Kategoria</h4>
-                <label><input type="checkbox" checked> Karty Graficzne</label>
-                <label><input type="checkbox"> Procesory</label>
-                <label><input type="checkbox"> Płyty Główne</label>
-                <label><input type="checkbox"> Pamięć RAM</label>
+                <label><input type="checkbox" name="category" value="gpu" checked> Karty Graficzne</label>
+                <label><input type="checkbox" name="category" value="cpu"> Procesory</label>
+                <label><input type="checkbox" name="category" value="mobo"> Płyty Główne</label>
+                <label><input type="checkbox" name="category" value="ram"> Pamięć RAM</label>
             </div>
 
             <div class="filter-group">
                 <h4>Producent</h4>
-                <label><input type="checkbox"> NVIDIA</label>
-                <label><input type="checkbox"> AMD</label>
-                <label><input type="checkbox"> Intel</label>
+                <label><input type="checkbox" name="brand" value="nvidia"> NVIDIA</label>
+                <label><input type="checkbox" name="brand" value="amd"> AMD</label>
+                <label><input type="checkbox" name="brand" value="intel"> Intel</label>
             </div>
 
             <div class="filter-group">
                 <h4>Cena (PLN)</h4>
-                <input type="range" min="100" max="10000">
+                <label for="price-range" class="visually-hidden">Maksymalna cena</label>
+                <input type="range" id="price-range" min="100" max="10000" oninput="this.nextElementSibling.value = this.value + ' zł'">
+                <output>5000 zł</output>
             </div>
         </aside>
 
-        <main class="products-grid">
-            
-            <div class="product-card">
-                <img src="" alt="Zdjęcie GPU" class="product-image"/>
-                <div class="product-title">GeForce RTX 4070 Ti</div>
-                <div class="product-specs">
-                    12GB VRAM • GDDR6X • DLSS 3.0
-                </div>
-                <div class="product-price">4 299 zł</div>
-                <button class="btn-add">Do koszyka</button>
-            </div>
-
-            <div class="product-card">
-                <img src="images/CPU.jpg" alt="Zdjęcie CPU" class="product-image"/>
-                <div class="product-title">Intel Core i9-13900K</div>
-                <div class="product-specs">
-                    24 rdzenie • 32 wątki • do 5.8 GHz
-                </div>
-                <div class="product-price">2 899 zł</div>
-                <button class="btn-add">Do koszyka</button>
-            </div>
-
-            <div class="product-card">
-                <img src="" alt="Zdjęcie RAM" class="product-image"/>
-                <div class="product-title">Kingston Fury 32GB</div>
-                <div class="product-specs">
-                    DDR5 • 6000MHz • CL36
-                </div>
-                <div class="product-price">1 509 zł</div>
-                <button class="btn-add">Do koszyka</button>
-            </div>
-
-             <div class="product-card">
-                <img src="" alt="Zdjęcie SSD" class="product-image"/>
-                <div class="product-title">Samsung 980 Pro 1TB</div>
-                <div class="product-specs">
-                    M.2 PCIe 4.0 • 7000 MB/s
-                </div>
-                <div class="product-price">399 zł</div>
-                <button class="btn-add">Do koszyka</button>
-            </div>
-
+        <main class="products-grid" id="products-container">
+            <p style="grid-column: 1/-1; text-align: center; padding: 20px;">Ładowanie produktów z bazy...</p>
         </main>
     </div>
 
+    <div id="build-panel" class="build-panel">
+        <h3>Twój Zestaw</h3>
+        <ul id="build-list">
+            <li>Brak części</li>
+        </ul>
+        <div class="total-price">Suma: <span id="total-cost">0</span> zł</div>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
