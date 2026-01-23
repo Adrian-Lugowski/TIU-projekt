@@ -26,32 +26,31 @@
     </header>
 
     <div class="main-container">
-        
-<aside>
-            <h3>Filtry</h3>
-            
-            <div class="filter-group">
-                <h4>Kategoria</h4>
-                <label><input type="checkbox" name="category" value="gpu" checked> Karty Graficzne</label>
-                <label><input type="checkbox" name="category" value="cpu" checked> Procesory</label>
-                <label><input type="checkbox" name="category" value="mobo" checked> Płyty Główne</label>
-                <label><input type="checkbox" name="category" value="ram" checked> Pamięć RAM</label>
-            </div>
 
-            <div class="filter-group">
-                <h4>Producent</h4>
-                <label><input type="checkbox" name="brand" value="nvidia" checked> NVIDIA</label>
-                <label><input type="checkbox" name="brand" value="amd" checked> AMD</label>
-                <label><input type="checkbox" name="brand" value="intel" checked> Intel</label>
+    <aside>
+        <h3>Filtry</h3>
+    
+        <div class="filter-group">
+            <h4>Kategoria</h4>
+            <div id="filters-categories">
+                <p>Ładowanie...</p>
             </div>
+        </div>
 
-            <div class="filter-group">
-                <h4>Cena (PLN)</h4>
-                <label for="price-range" class="visually-hidden">Maksymalna cena</label>
-                <input type="range" id="price-range" min="100" max="10000" oninput="this.nextElementSibling.value = this.value + ' zł'">
-                <output>5000 zł</output>
+        <div class="filter-group">
+            <h4>Producent</h4>
+            <div id="filters-producers">
+                <p>Ładowanie...</p>
             </div>
-        </aside>
+        </div>
+
+        <div class="filter-group">
+            <h4>Cena (PLN)</h4>
+            <label for="price-range" class="visually-hidden">Maksymalna cena</label>
+            <input type="range" id="price-range" min="100" max="15000" step="100" value="10000" oninput="this.nextElementSibling.value = this.value + ' zł'">
+            <output>10000 zł</output>
+        </div>
+    </aside>
 
         <main class="products-grid" id="products-container">
             <p style="grid-column: 1/-1; text-align: center; padding: 20px;">Ładowanie produktów z bazy...</p>
