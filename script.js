@@ -1,27 +1,27 @@
 // script.js
 
-// 1. Pobieramy stan z localStorage lub tworzymy pusty obiekt
+// 1. ZMIANA: Dodajemy 'psu' (zasilacz) i 'case' (obudowa) do stanu aplikacji
 let currentBuild = JSON.parse(localStorage.getItem('pcMasterBuild')) || {
     cpu: null,
     gpu: null,
     ram: null,
     mobo: null,
-    storage: null
+    storage: null,
+    psu: null,  // Nowe pole: Zasilacz
+    case: null  // Nowe pole: Obudowa
 };
 
 let totalPrice = 0;
-let allProductsData = []; // Tutaj przechowamy wszystkie produkty z bazy
+let allProductsData = []; 
 
 document.addEventListener('DOMContentLoaded', () => {
-    calculateTotal(); // Przelicz cenę na starcie
-    updateUI();       // Zaktualizuj pasek dolny
+    calculateTotal(); 
+    updateUI();       
 
-    // Jeśli jesteśmy na stronie konfiguratora (szukamy kontenera produktów)
     if (document.getElementById('products-container')) {
         loadFiltersAndProducts();
     }
 
-    // Jeśli jesteśmy na stronie podsumowania
     if (document.getElementById('summary-table-body')) {
         loadSummaryPage();
     }
@@ -36,36 +36,35 @@ function calculateTotal() {
     }
 }
 
-// Funkcja ładująca filtry ORAZ produkty
 async function loadFiltersAndProducts() {
     const container = document.getElementById('products-container');
     
     try {
-        // A. Pobieramy kategorie i producentów do filtrów
         const filtersResponse = await fetch('api_filters.php');
         if (!filtersResponse.ok) throw new Error('Błąd pobierania filtrów');
         const filtersData = await filtersResponse.json();
         
-        // Generujemy checkboxy (bez domyślnego zaznaczenia "checked")
         generateFiltersHTML(filtersData.categories, 'filters-categories', 'category');
         generateFiltersHTML(filtersData.producers, 'filters-producers', 'brand');
 
-        // B. Pobieramy produkty
         const productsResponse = await fetch('api_products.php');
         if (!productsResponse.ok) throw new Error('Błąd pobierania produktów');
         const rawProducts = await productsResponse.json();
 
-        // Przetwarzamy dane produktów
         allProductsData = rawProducts.map(product => {
             let catCode = 'other';
             const cid = parseInt(product.category_id);
             
-            // Mapowanie ID kategorii na kody używane w konfiguratorze
-            if (cid === 1) catCode = 'gpu';      // Karty Graficzne
-            else if (cid === 2) catCode = 'cpu'; // Procesory
-            else if (cid === 3) catCode = 'ram'; // Pamięć RAM
-            else if (cid === 4) catCode = 'storage'; // Dyski
-            else if (cid === 5) catCode = 'mobo'; // Płyty Główne
+            // 2. ZMIANA: Mapowanie ID z bazy na kody kategorii.
+            // UWAGA: Sprawdź w bazie danych (tabela categories), jakie ID mają Zasilacze i Obudowy.
+            // Tutaj założyłem, że: 6 = Zasilacze, 7 = Obudowy.
+            if (cid === 1) catCode = 'gpu';      
+            else if (cid === 2) catCode = 'cpu'; 
+            else if (cid === 3) catCode = 'ram'; 
+            else if (cid === 4) catCode = 'storage'; 
+            else if (cid === 5) catCode = 'mobo'; 
+            else if (cid === 6) catCode = 'psu';   // Zasilacz
+            else if (cid === 7) catCode = 'case';  // Obudowa
             
             return { 
                 ...product, 
@@ -76,9 +75,8 @@ async function loadFiltersAndProducts() {
             };
         });
 
-        // Uruchamiamy logikę strony
         setupFilters(); 
-        applyFilters(); // Wyświetl produkty na start
+        applyFilters(); 
 
     } catch (error) {
         console.error('Błąd:', error);
@@ -86,16 +84,14 @@ async function loadFiltersAndProducts() {
     }
 }
 
-// Funkcja generująca HTML dla checkboxów
 function generateFiltersHTML(items, containerId, inputName) {
     const container = document.getElementById(containerId);
     if (!container) return;
     
-    container.innerHTML = ''; // Czyścimy tekst "Ładowanie..."
+    container.innerHTML = ''; 
 
     items.forEach(item => {
         const label = document.createElement('label');
-        // Tworzymy checkbox. WAŻNE: Nie dodajemy atrybutu 'checked', aby domyślnie pokazywać wszystko.
         label.innerHTML = `
             <input type="checkbox" name="${inputName}" value="${item.id}"> ${item.name}
         `;
@@ -103,9 +99,7 @@ function generateFiltersHTML(items, containerId, inputName) {
     });
 }
 
-// Podpinanie zdarzeń do filtrów
 function setupFilters() {
-    // 1. Checkboxy - używamy delegacji zdarzeń na <aside>, żeby obsłużyć dynamiczne elementy
     const aside = document.querySelector('aside');
     if (aside) {
         aside.addEventListener('change', (e) => {
@@ -113,28 +107,22 @@ function setupFilters() {
                 applyFilters();
             }
         });
-        // Obsługa suwaka ceny (event 'input' dla płynnego odświeżania wartości tekstowej)
         const priceRange = document.getElementById('price-range');
         if (priceRange) {
             priceRange.addEventListener('input', (e) => {
-                // Aktualizuj wyświetlaną cenę obok suwaka
                 e.target.nextElementSibling.value = e.target.value + ' zł';
             });
-            // Filtruj dopiero po puszczeniu suwaka (event 'change'), lub na bieżąco ('input') - wybieramy change dla wydajności
             priceRange.addEventListener('change', applyFilters);
         }
     }
 
-    // 2. Wyszukiwarka
     const searchInput = document.getElementById('site-search');
     if (searchInput) {
         searchInput.addEventListener('input', applyFilters);
     }
 }
 
-// Główna logika filtrowania
 function applyFilters() {
-    // Pobierz zaznaczone ID kategorii i producentów
     const checkedCategoryIds = Array.from(document.querySelectorAll('input[name="category"]:checked'))
                                     .map(cb => parseInt(cb.value));
 
@@ -147,18 +135,10 @@ function applyFilters() {
     const searchInput = document.getElementById('site-search');
     const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
-    // Filtruj tablicę allProductsData
     const filteredProducts = allProductsData.filter(product => {
-        // 1. Kategoria: Pokaż jeśli lista pusta LUB produkt jest na liście
         const categoryMatch = checkedCategoryIds.length === 0 || checkedCategoryIds.includes(product.category_id);
-
-        // 2. Producent: Pokaż jeśli lista pusta LUB produkt jest na liście
         const brandMatch = checkedProducerIds.length === 0 || checkedProducerIds.includes(product.producers_id);
-
-        // 3. Cena
         const priceMatch = product.price <= maxPrice;
-
-        // 4. Wyszukiwarka
         const searchMatch = product.name.toLowerCase().includes(searchTerm);
 
         return categoryMatch && brandMatch && priceMatch && searchMatch;
@@ -167,7 +147,6 @@ function applyFilters() {
     renderProducts(filteredProducts);
 }
 
-// Renderowanie (Wyświetlanie) kafelków
 function renderProducts(productsToRender) {
     const container = document.getElementById('products-container');
     if (!container) return;
@@ -181,13 +160,14 @@ function renderProducts(productsToRender) {
 
     productsToRender.forEach(product => {
         const imgSrc = product.image_url ? product.image_url : 'images/placeholder.png';
-        // Sprawdzamy czy ten produkt jest już w koszyku
         const isSelected = currentBuild[product.catCode] && currentBuild[product.catCode].name === product.name;
         
-        const btnText = isSelected ? 'Wybrano' : 'Wybierz do zestawu';
+        const btnText = isSelected ? 'Usuń z zestawu' : 'Wybierz do zestawu';
         const btnClass = isSelected ? 'btn-add selected' : 'btn-add';
-        // Jeśli wybrany, blokujemy przycisk (onclick="")
-        const btnAction = isSelected ? '' : `onclick="addToBuild('${escapeHtml(product.name)}', ${product.price}, '${product.catCode}', this)"`;
+        
+        const btnAction = isSelected 
+            ? `onclick="removeFromBuild('${product.catCode}')"` 
+            : `onclick="addToBuild('${escapeHtml(product.name)}', ${product.price}, '${product.catCode}', this)"`;
 
         const card = document.createElement('article');
         card.className = 'product-card';
@@ -205,25 +185,25 @@ function renderProducts(productsToRender) {
 }
 
 function addToBuild(name, price, category, btnElement) {
+    // Jeśli kategoria to wciąż 'other', wyświetl błąd
     if (category === 'other') {
-        alert("Ten produkt nie pasuje do głównej konfiguracji (nieznana kategoria).");
+        alert("Ten produkt nie pasuje do głównej konfiguracji (nieznana kategoria). Sprawdź mapowanie ID w script.js");
         return;
     }
     
     price = parseFloat(price);
-    // Nadpisujemy element w danej kategorii
     currentBuild[category] = { name: name, price: price };
     
     localStorage.setItem('pcMasterBuild', JSON.stringify(currentBuild));
     calculateTotal();
     updateUI();
-    applyFilters(); // Odświeżamy widok, żeby przycisk zmienił się na "Wybrano"
+    applyFilters(); 
 }
 
 function updateUI() {
     const buildList = document.getElementById('build-list');
     const totalCostEl = document.getElementById('total-cost');
-    const headerSummary = document.getElementById('build-summary'); // Opcjonalny element w nagłówku
+    const headerSummary = document.getElementById('build-summary'); 
     const buildPanel = document.getElementById('build-panel');
 
     if (!buildList || !totalCostEl) return;
@@ -231,13 +211,15 @@ function updateUI() {
     buildList.innerHTML = '';
     let hasItems = false;
 
-    // Tłumaczenie kluczy na polski do paska dolnego
+    // 3. ZMIANA: Dodajemy etykiety dla nowych kategorii (panel dolny)
     const labels = {
         cpu: 'CPU',
         gpu: 'GPU',
         mobo: 'MOBO',
         ram: 'RAM',
-        storage: 'SSD'
+        storage: 'SSD',
+        psu: 'Zasilacz',
+        case: 'Obudowa'
     };
 
     for (const [key, part] of Object.entries(currentBuild)) {
@@ -266,12 +248,16 @@ function loadSummaryPage() {
     tbody.innerHTML = '';
 
     let hasItems = false;
+    
+    // 4. ZMIANA: Dodajemy etykiety dla nowych kategorii (tabela podsumowania)
     const labels = {
         cpu: 'Procesor',
         gpu: 'Karta Graficzna',
         mobo: 'Płyta Główna',
         ram: 'Pamięć RAM',
-        storage: 'Dysk SSD'
+        storage: 'Dysk SSD',
+        psu: 'Zasilacz',
+        case: 'Obudowa PC'
     };
 
     for (const [key, part] of Object.entries(currentBuild)) {
@@ -299,6 +285,13 @@ function removeFromBuild(category) {
     currentBuild[category] = null;
     localStorage.setItem('pcMasterBuild', JSON.stringify(currentBuild));
     calculateTotal();
+    
+    updateUI();
+    
+    if (document.getElementById('products-container')) {
+        applyFilters();
+    }
+    
     loadSummaryPage();
 }
 

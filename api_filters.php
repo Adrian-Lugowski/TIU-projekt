@@ -6,7 +6,7 @@ try {
     $stmtCat = $pdo->query("SELECT id, name FROM categories ORDER BY name ASC");
     $categories = $stmtCat->fetchAll();
 
-    $stmtProd = $pdo->query("SELECT id, name FROM producers ORDER BY name ASC");
+    $stmtProd = $pdo->query("SELECT id, name FROM producers ORDER BY id ASC");
     $producers = $stmtProd->fetchAll();
 
     echo json_encode([

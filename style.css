@@ -9,6 +9,8 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
     padding: 0;
+    /* ZMIANA: Dodano padding na dole, aby panel "Twój zestaw" nie zasłaniał treści */
+    padding-bottom: 200px;
     background-color: var(--bg-color);
     color: var(--text-color);
 }
@@ -47,7 +49,6 @@ header {
 
 .nav-links a:hover { color: var(--primary-color); }
 
-/* Styl dla aktywnego linku w nawigacji */
 .nav-links a.active {
     color: var(--primary-color);
     font-weight: bold;
@@ -128,8 +129,14 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
 .btn-add:hover { background-color: #0056b3; }
 
 .btn-add.selected {
-    background-color: #28a745; /* Zielony kolor dla wybranych */
-    cursor: default;
+    background-color: #28a745; 
+    /* ZMIANA: Kursor wskazujący na interakcję (możliwość usunięcia) */
+    cursor: pointer;
+}
+
+/* Opcjonalnie: zmiana koloru po najechaniu, aby zasygnalizować "usuwanie" */
+.btn-add.selected:hover {
+    background-color: #c82333; 
 }
 
 @media (max-width: 768px) {
@@ -162,9 +169,6 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
     }
 }
 
-/* --- Dodatki A11y (Dostępność) --- */
-
-/* Klasa dla ukrywania etykiet, ale dostępnych dla czytników */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -176,13 +180,11 @@ aside h3 { margin-top: 0; border-bottom: 2px solid var(--primary-color); padding
     border: 0;
 }
 
-/* Wyraźniejszy focus dla nawigacji klawiaturą */
 button:focus, a:focus, input:focus {
-    outline: 3px solid #ffbf00; /* Kontrastowy kolor */
+    outline: 3px solid #ffbf00; 
     outline-offset: 2px;
 }
 
-/* --- Panel dolny z podsumowaniem zestawu --- */
 .build-panel {
     position: fixed;
     bottom: 0;
@@ -195,7 +197,7 @@ button:focus, a:focus, input:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transform: translateY(100%); /* Domyślnie ukryty */
+    transform: translateY(100%); 
     transition: transform 0.3s ease-out;
     z-index: 1000;
 }
@@ -225,9 +227,7 @@ button:focus, a:focus, input:focus {
     color: var(--primary-color);
 }
 
-/* --- Style dla Strony Głównej (home.html) --- */
 .hero-section {
-    /* Upewnij się, że plik tła istnieje w folderze images */
     background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('images/gpu.jpg'); 
     background-size: cover;
     background-position: center;
@@ -261,11 +261,10 @@ button:focus, a:focus, input:focus {
     max-width: 1200px;
     margin: 0 auto;
     text-align: center;
-    flex-wrap: wrap; /* Pozwala na zawijanie na małych ekranach */
+    flex-wrap: wrap; 
 }
 .feature { flex: 1; padding: 20px; min-width: 250px; }
 
-/* --- Style dla Tabeli Podsumowania (zestaw.html) --- */
 .summary-table {
     width: 100%;
     border-collapse: collapse;
